@@ -30,6 +30,7 @@ export type GemItem = {
   currentLocationId: string;
   status: 'Available' | 'CheckedOut' | 'Reserved' | 'Damaged';
   priceSnapshots: PriceSnapshot[];
+  name: string; // Added for compatibility
 };
 
 export type ToolItem = {
@@ -118,6 +119,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Available',
     priceSnapshots: [{ date: '2023-10-26', source: 'GemWorld', low: 4500, high: 5500 }],
+    name: 'Sapphire',
   },
   {
     id: 'G002',
@@ -141,6 +143,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'CheckedOut',
     priceSnapshots: [],
+    name: 'Emerald',
   },
   {
     id: 'G003',
@@ -164,6 +167,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Available',
     priceSnapshots: [],
+    name: 'Amethyst',
   },
     {
     id: 'G004',
@@ -187,6 +191,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Reserved',
     priceSnapshots: [],
+    name: 'Ruby',
   },
   {
     id: 'G005',
@@ -210,6 +215,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Damaged',
     priceSnapshots: [],
+    name: 'Diamond',
   },
     {
     id: 'G006',
@@ -233,6 +239,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Available',
     priceSnapshots: [],
+    name: 'Black Opal',
   },
   {
     id: 'G007',
@@ -256,6 +263,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Available',
     priceSnapshots: [],
+    name: 'Tsavorite',
   },
   {
     id: 'G008',
@@ -279,6 +287,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'CheckedOut',
     priceSnapshots: [],
+    name: 'Spinel',
   },
   {
     id: 'G009',
@@ -302,6 +311,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Available',
     priceSnapshots: [],
+    name: 'Paraiba Tourmaline',
   },
   {
     id: 'G010',
@@ -325,6 +335,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Available',
     priceSnapshots: [],
+    name: 'Zircon',
   },
     {
     id: 'G011',
@@ -348,6 +359,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Available',
     priceSnapshots: [],
+    name: 'Peridot',
   },
   {
     id: 'G012',
@@ -371,6 +383,7 @@ export const gemItems: GemItem[] = [
     currentLocationId: 'L008',
     status: 'Available',
     priceSnapshots: [],
+    name: 'Aquamarine',
   }
 ];
 
@@ -406,5 +419,11 @@ export const requests: Request[] = [
     { id: 'R003', requesterUser: 'student_user_4', role: 'Student', itemId: 'G007', status: 'Rejected', neededOn: '2023-10-29', notes: 'Item reserved for another class.'}
 ]
 
-export const kits: Kit[] = [];
-export const courseSessions: CourseSession[] = [];
+export const kits: Kit[] = [
+    { id: 'K001', name: 'GEM101 Intro Kit', purpose: 'Beginner gemology class', itemIds: ['G003', 'G005', 'T004', 'T005'], status: 'Ready'},
+    { id: 'K002', name: 'Advanced Analysis Kit', purpose: 'For GEM302 course', itemIds: ['G001', 'G002', 'T001', 'T002', 'T003'], status: 'Assembled'}
+];
+export const courseSessions: CourseSession[] = [
+    { id: 'CS001', courseName: 'GEM101', sessionCode: 'FALL23-A', date: '2023-09-01', trainerUser: 'Professor Plum' },
+    { id: 'CS002', courseName: 'GEM302', sessionCode: 'FALL23-A', date: '2023-09-01', trainerUser: 'Professor Plum' },
+];

@@ -1,5 +1,4 @@
 'use client';
-
 import {
   Sheet,
   SheetContent,
@@ -12,9 +11,19 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import type { GemItem, ToolItem, Location, Movement } from '@/lib/data';
+import type { GemItem, ToolItem, Location, Movement, CourseSession, Request } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Upload, FileText, History, MapPin, Tag } from 'lucide-react';
+import { Upload, FileText, History, MapPin, Tag, Hand, CalendarIcon } from 'lucide-react';
+import { useAuth } from '@/contexts/auth-context';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 type Item = GemItem | ToolItem;
 
@@ -24,6 +33,8 @@ interface ItemDetailsDrawerProps {
   onClose: () => void;
   locations: Location[];
   movements: Movement[];
+  courseSessions: CourseSession[];
+  onCreateRequest: (request: Omit<Request, 'id' | 'requesterUser' | 'role'>) => void;
 }
 
 const gemImageMap: Record<string, string> = {
@@ -42,7 +53,87 @@ const DetailRow = ({ label, value }: { label: string; value: React.ReactNode }) 
   </div>
 );
 
-export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements }: ItemDetailsDrawerProps) {
+function RequestItemDialog({ item, courseSessions, onCreateRequest, onDialogChange }: { item: Item, courseSessions: CourseSession[], onCreateRequest: (request: Omit<Request, 'id' | 'requesterUser' | 'role'>) => void, onDialogChange: (open: boolean) => void }) {
+    const [neededOn, setNeededOn] = useState<Date | undefined>();
+    const [courseSessionId, setCourseSessionId] = useState<string | undefined>();
+    const [notes, setNotes] = useState('');
+    
+    const handleSubmit = () => {
+        if (neededOn && item) {
+            onCreateRequest({
+                itemId: item.id,
+                neededOn: neededOn.toISOString(),
+                notes,
+                status: 'Pending',
+            });
+            onDialogChange(false); // Close dialog on submit
+        }
+    };
+    
+    return (
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Request Item</DialogTitle>
+                <DialogDescription>Submit a request to use this item for a course session.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                    <Label>Needed On</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <Button
+                            variant={"outline"}
+                            className={cn(
+                            "w-full justify-start text-left font-normal",
+                            !neededOn && "text-muted-foreground"
+                            )}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {neededOn ? format(neededOn, "PPP") : <span>Pick a date</span>}
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                            <Calendar
+                                mode="single"
+                                selected={neededOn}
+                                onSelect={setNeededOn}
+                                initialFocus
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="course-session">Course Session (Optional)</Label>
+                    <Select onValueChange={setCourseSessionId}>
+                        <SelectTrigger id="course-session">
+                            <SelectValue placeholder="Select a session" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {courseSessions.map(session => (
+                                <SelectItem key={session.id} value={session.id}>{session.courseName} - {session.sessionCode}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="request-notes">Notes</Label>
+                    <Textarea id="request-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g., For specific gravity measurement exercise." />
+                </div>
+            </div>
+            <DialogFooter>
+                <DialogClose asChild>
+                    <Button variant="outline">Cancel</Button>
+                </DialogClose>
+                <Button onClick={handleSubmit} disabled={!neededOn}>Submit Request</Button>
+            </DialogFooter>
+        </DialogContent>
+    )
+}
+
+export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements, courseSessions, onCreateRequest }: ItemDetailsDrawerProps) {
+  const { role } = useAuth();
+  const [isRequestDialogOpen, setIsRequestDialogOpen] = useState(false);
+  
   if (!item) return null;
 
   const isGem = 'species' in item;
@@ -61,14 +152,14 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements 
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
+      <SheetContent className="w-full sm:max-w-2xl flex flex-col">
         <SheetHeader>
           <SheetTitle>{isGem ? `${item.species} (${item.variety})` : item.name}</SheetTitle>
           <SheetDescription>
             {isGem ? item.internalCode : `S/N: ${item.serial}`}
           </SheetDescription>
         </SheetHeader>
-        <div className="space-y-6 py-6">
+        <div className="space-y-6 py-6 overflow-y-auto flex-grow">
 
           {/* Photo Gallery */}
           <div className="space-y-3">
@@ -163,10 +254,12 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements 
                 ) : (
                     <p className="text-sm text-muted-foreground">No certificates on file.</p>
                 )}
-                <Button variant="outline" className="w-full">
-                    <Upload className="mr-2 h-4 w-4" />
-                    Upload Certificate
-                </Button>
+                {role !== 'Student' && (
+                    <Button variant="outline" className="w-full">
+                        <Upload className="mr-2 h-4 w-4" />
+                        Upload Certificate
+                    </Button>
+                )}
              </div>
           </div>
           
@@ -196,10 +289,21 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements 
           </div>
 
         </div>
-        <SheetFooter className="mt-auto">
-          <Button onClick={onClose} variant="outline">
+        <SheetFooter className="mt-auto pt-6">
+          <Button onClick={onClose} variant="outline" className="w-full sm:w-auto">
             Close
           </Button>
+           {role === 'Student' && item.status === 'Available' && (
+               <Dialog open={isRequestDialogOpen} onOpenChange={setIsRequestDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button className="w-full sm:w-auto">
+                        <Hand className="mr-2 h-4 w-4" />
+                        Request Item
+                    </Button>
+                </DialogTrigger>
+                <RequestItemDialog item={item} courseSessions={courseSessions} onCreateRequest={onCreateRequest} onDialogChange={setIsRequestDialogOpen} />
+               </Dialog>
+          )}
         </SheetFooter>
       </SheetContent>
     </Sheet>

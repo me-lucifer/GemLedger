@@ -1,4 +1,5 @@
 'use client';
+import * as React from 'react';
 import {
   Sheet,
   SheetContent,
@@ -16,7 +17,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Upload, FileText, History, MapPin, Tag, Hand, CalendarIcon, PlusCircle, DollarSign } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -430,3 +431,5 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements,
     </Sheet>
   );
 }
+
+    

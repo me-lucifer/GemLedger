@@ -5,6 +5,48 @@
       "description": "User avatar",
       "imageUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NTkyMDk1OTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "person portrait"
+    },
+    {
+      "id": "gem-sapphire",
+      "description": "Blue sapphire gem",
+      "imageUrl": "https://images.unsplash.com/photo-1605821771565-35e0d046a2fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxibHVlJTIwc2FwcGhpcmV8ZW58MHx8fHwxNzU5MjEzMTYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "blue sapphire"
+    },
+    {
+      "id": "gem-emerald",
+      "description": "Green emerald gem",
+      "imageUrl": "https://images.unsplash.com/photo-1737404574564-ab90135ebec8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxncmVlbiUyMGVtZXJhbGR8ZW58MHx8fHwxNzU5MjEzMTYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "green emerald"
+    },
+    {
+      "id": "gem-amethyst",
+      "description": "Purple amethyst gem",
+      "imageUrl": "https://images.unsplash.com/photo-1644917439605-14969bb36b84?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwdXJwbGUlMjBhbWV0aHlzdHxlbnwwfHx8fDE3NTkyMTMxNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "purple amethyst"
+    },
+    {
+      "id": "gem-ruby",
+      "description": "Red ruby gem",
+      "imageUrl": "https://images.unsplash.com/photo-1586810524057-42315d609c70?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyZWQlMjBydWJ5fGVufDB8fHx8MTc1OTIxMzE2MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "red ruby"
+    },
+    {
+      "id": "gem-diamond",
+      "description": "White diamond gem",
+      "imageUrl": "https://images.unsplash.com/photo-1570891836868-673ee4818f81?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3aGl0ZSUyMGRpYW1vbmR8ZW58MHx8fHwxNzU5MjEzMTYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "white diamond"
+    },
+    {
+      "id": "gem-opal",
+      "description": "Multicolor opal gem",
+      "imageUrl": "https://images.unsplash.com/photo-1659968026465-c5ded74ed038?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtdWx0aWNvbG9yJTIwb3BhbHxlbnwwfHx8fDE3NTkyMTMxNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "multicolor opal"
+    },
+    {
+      "id": "gem-generic",
+      "description": "Generic gem",
+      "imageUrl": "https://images.unsplash.com/photo-1551947391-249dcb8ed976?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxnZW0lMjBzdG9uZXxlbnwwfHx8fDE3NTkyMTMxNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gem stone"
     }
   ]
 }

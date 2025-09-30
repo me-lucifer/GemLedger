@@ -56,9 +56,9 @@ const allLinks = [
   { href: '/movements', label: 'Movements', icon: History, roles: ['Inventory Manager', 'Admin'] },
 
   // Trainer/Faculty
-  { href: '/class-kits', label: 'Class Kits', icon: School, roles: ['Trainer/Faculty'] },
-  { href: '/approvals', label: 'Approvals', icon: CheckCircle, roles: ['Trainer/Faculty'] },
   { href: '/sessions', label: 'Sessions', icon: Calendar, roles: ['Trainer/Faculty'] },
+  { href: '/approvals', label: 'Approvals', icon: CheckCircle, roles: ['Trainer/Faculty'] },
+  
 
   // Student
   { href: '/my-requests', label: 'My Requests', icon: Hand, roles: ['Student'] },

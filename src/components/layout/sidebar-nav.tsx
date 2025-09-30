@@ -2,30 +2,38 @@
 
 import { GemIcon } from '@/components/icons';
 import {
-  Sidebar,
   SidebarContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSeparator,
 } from '@/components/ui/sidebar';
+import { useAuth } from '@/contexts/auth-context';
 import {
   LayoutDashboard,
   Table,
   User,
+  BookUser,
+  ScanSearch,
+  School,
+  ShieldCheck,
+  Warehouse
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const links = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/tables', label: 'Tables', icon: Table },
-  { href: '/profile', label: 'Profile', icon: User },
+const allLinks = [
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['Admin', 'Inventory Manager', 'Trainer/Faculty', 'Student', 'Lab Technician', 'Auditor'] },
+  { href: '/tables', label: 'Tables', icon: Table, roles: ['Admin', 'Inventory Manager'] },
+  { href: '/profile', label: 'Profile', icon: User, roles: ['Admin', 'Inventory Manager', 'Trainer/Faculty', 'Student', 'Lab Technician', 'Auditor'] },
 ];
+
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const { role } = useAuth();
+
+  const links = allLinks.filter(link => link.roles.includes(role || ''));
 
   return (
     <SidebarContent>

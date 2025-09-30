@@ -96,7 +96,7 @@ export function SidebarNav() {
       <SidebarMenu>
         {links.map((link) => (
           <SidebarMenuItem key={link.label}>
-            <Link href={'/'} legacyBehavior passHref>
+            <Link href={link.href} legacyBehavior passHref>
               <SidebarMenuButton
                 isActive={pathname === link.href}
                 tooltip={link.label}

@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { gemItems, toolItems, locations, type Location } from '@/lib/data';
-import { FileTree, Folder, Building, Box, ChevronDown, ChevronRight } from 'lucide-react';
+import { Inbox, Folder, Building, Box, ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -18,8 +18,8 @@ const iconMap = {
   Room: <Folder className="h-4 w-4" />,
   Cabinet: <Box className="h-4 w-4" />,
   Drawer: <Folder className="h-4 w-4" />,
-  Tray: <FileTree className="h-4 w-4" />,
-  Slot: <FileTree className="h-4 w-4" />,
+  Tray: <Inbox className="h-4 w-4" />,
+  Slot: <Inbox className="h-4 w-4" />,
 };
 
 function buildLocationTree(locations: Location[]): LocationNode[] {

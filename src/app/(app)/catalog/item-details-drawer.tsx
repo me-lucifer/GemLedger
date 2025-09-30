@@ -53,7 +53,7 @@ const gemImageMap: Record<string, string> = {
 const DetailRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <div className="grid grid-cols-2 gap-4">
     <p className="text-sm text-muted-foreground">{label}</p>
-    <p className="text-sm font-medium text-right">{value}</p>
+    <div className="text-sm font-medium text-right">{value}</div>
   </div>
 );
 
@@ -431,5 +431,3 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements,
     </Sheet>
   );
 }
-
-    

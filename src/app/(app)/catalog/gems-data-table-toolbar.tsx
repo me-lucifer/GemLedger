@@ -12,7 +12,7 @@ import { gemItems } from '@/lib/data';
 import { Slider } from '@/components/ui/slider';
 import { useState, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Carat } from 'lucide-react';
+import { Gem } from 'lucide-react';
 
 
 interface DataTableToolbarProps<TData> {
@@ -101,7 +101,7 @@ export function DataTableToolbar<TData>({
          <Popover>
             <PopoverTrigger asChild>
                 <Button variant="outline" className="h-10 gap-2">
-                    <Carat/>
+                    <Gem/>
                     Carat
                 </Button>
             </PopoverTrigger>

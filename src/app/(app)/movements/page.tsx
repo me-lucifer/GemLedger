@@ -6,9 +6,9 @@ import {
   gemItems,
   toolItems,
   courseSessions,
-  users,
   type Movement,
 } from '@/lib/data';
+import { users } from '@/lib/users-data';
 import {
   Table,
   TableBody,

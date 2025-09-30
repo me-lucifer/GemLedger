@@ -53,7 +53,7 @@ const allLinks = [
   { href: '/catalog', label: 'Catalog', icon: Book, roles: ['Inventory Manager', 'Trainer/Faculty', 'Student'] },
   { href: '/check-out-in', label: 'Check-Out/In', icon: ChevronsUpDown, roles: ['Inventory Manager'] },
   { href: '/kits', label: 'Kits', icon: Package, roles: ['Inventory Manager'] },
-  { href: '/movements', label: 'Movements', icon: History, roles: ['Inventory Manager'] },
+  { href: '/movements', label: 'Movements', icon: History, roles: ['Inventory Manager', 'Admin'] },
 
   // Trainer/Faculty
   { href: '/class-kits', label: 'Class Kits', icon: School, roles: ['Trainer/Faculty'] },

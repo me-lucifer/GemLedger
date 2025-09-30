@@ -11,9 +11,9 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import type { GemItem, ToolItem, Location, Movement, CourseSession, Request } from '@/lib/data';
+import type { GemItem, ToolItem, Location, Movement, CourseSession, Request, PriceSnapshot } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Upload, FileText, History, MapPin, Tag, Hand, CalendarIcon } from 'lucide-react';
+import { Upload, FileText, History, MapPin, Tag, Hand, CalendarIcon, PlusCircle, DollarSign } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
@@ -24,6 +24,9 @@ import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 type Item = GemItem | ToolItem;
 
@@ -130,22 +133,94 @@ function RequestItemDialog({ item, courseSessions, onCreateRequest, onDialogChan
     )
 }
 
+function AddPriceSnapshotDialog({ onAddSnapshot, onDialogChange }: { onAddSnapshot: (snapshot: Omit<PriceSnapshot, 'date'>) => void, onDialogChange: (open: boolean) => void }) {
+    const [source, setSource] = useState('');
+    const [low, setLow] = useState<number | ''>('');
+    const [high, setHigh] = useState<number | ''>('');
+    const [notes, setNotes] = useState('');
+
+    const handleSubmit = () => {
+        if (source && typeof low === 'number' && typeof high === 'number') {
+            onAddSnapshot({
+                source,
+                low,
+                high,
+                notes,
+            });
+            onDialogChange(false);
+        }
+    };
+
+    return (
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Add Price Snapshot</DialogTitle>
+                <DialogDescription>Record a new price point for this gem. Labeled as advisory and not authoritative.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                    <Label htmlFor="source">Source</Label>
+                    <Input id="source" value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g., GemWorld Price Guide" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="low">Low Price ($)</Label>
+                        <Input id="low" type="number" value={low} onChange={(e) => setLow(parseFloat(e.target.value) || '')} placeholder="e.g., 4500" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="high">High Price ($)</Label>
+                        <Input id="high" type="number" value={high} onChange={(e) => setHigh(parseFloat(e.target.value) || '')} placeholder="e.g., 5500" />
+                    </div>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="snapshot-notes">Notes</Label>
+                    <Textarea id="snapshot-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g., Based on recent auction results." />
+                </div>
+            </div>
+            <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button onClick={handleSubmit} disabled={!source || typeof low !== 'number' || typeof high !== 'number'}>Add Snapshot</Button>
+            </DialogFooter>
+        </DialogContent>
+    );
+}
+
 export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements, courseSessions, onCreateRequest }: ItemDetailsDrawerProps) {
   const { role } = useAuth();
   const [isRequestDialogOpen, setIsRequestDialogOpen] = useState(false);
+  const [isSnapshotDialogOpen, setIsSnapshotDialogOpen] = useState(false);
+  const [currentItem, setCurrentItem] = useState(item);
+  const { toast } = useToast();
   
-  if (!item) return null;
+  React.useEffect(() => {
+    setCurrentItem(item);
+  }, [item]);
+  
+  if (!currentItem) return null;
 
-  const isGem = 'species' in item;
-  const location = locations.find(l => l.id === item.currentLocationId);
-  const itemMovements = movements.filter(m => m.itemId === item.id).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  const isGem = 'species' in currentItem;
+  const location = locations.find(l => l.id === currentItem.currentLocationId);
+  const itemMovements = movements.filter(m => m.itemId === currentItem.id).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   
   const getPlaceholderImage = () => {
     if (isGem) {
-      const gemImageId = gemImageMap[item.variety] || 'gem-generic';
+      const gemImageId = gemImageMap[currentItem.variety] || 'gem-generic';
       return PlaceHolderImages.find(img => img.id === gemImageId);
     }
     return PlaceHolderImages.find(img => img.id === 'gem-generic');
+  };
+  
+  const handleAddSnapshot = (newSnapshot: Omit<PriceSnapshot, 'date'>) => {
+    if (isGem) {
+        const snapshotWithDate: PriceSnapshot = { ...newSnapshot, date: new Date().toISOString() };
+        const updatedItem = {
+            ...currentItem,
+            priceSnapshots: [...(currentItem.priceSnapshots || []), snapshotWithDate]
+        };
+        setCurrentItem(updatedItem);
+        // Here you would typically also update your global state or database
+        toast({ title: 'Price Snapshot Added', description: 'The new price data has been saved.' });
+    }
   };
 
   const placeholderImage = getPlaceholderImage();
@@ -154,12 +229,12 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements,
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent className="w-full sm:max-w-2xl flex flex-col">
         <SheetHeader>
-          <SheetTitle>{isGem ? `${item.species} (${item.variety})` : item.name}</SheetTitle>
+          <SheetTitle>{isGem ? `${currentItem.species} (${currentItem.variety})` : currentItem.name}</SheetTitle>
           <SheetDescription>
-            {isGem ? item.internalCode : `S/N: ${item.serial}`}
+            {isGem ? currentItem.internalCode : `S/N: ${currentItem.serial}`}
           </SheetDescription>
         </SheetHeader>
-        <div className="space-y-6 py-6 overflow-y-auto flex-grow">
+        <div className="space-y-6 py-6 overflow-y-auto flex-grow pr-6">
 
           {/* Photo Gallery */}
           <div className="space-y-3">
@@ -189,28 +264,74 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements,
              <div className="space-y-2">
                 {isGem ? (
                   <>
-                    <DetailRow label="Color" value={item.color} />
-                    <DetailRow label="Carat" value={`${item.carat} ct`} />
-                    <DetailRow label="Cut" value={item.cut} />
-                    <DetailRow label="Clarity" value={item.clarity} />
-                    <DetailRow label="Origin" value={item.origin} />
-                    <DetailRow label="Dimensions" value={item.dimensions} />
-                    <DetailRow label="RI" value={item.RI} />
-                    <DetailRow label="SG" value={item.SG} />
-                    <DetailRow label="Fluorescence" value={item.fluorescence} />
-                    <DetailRow label="Optic Class" value={item.opticClass} />
-                    <DetailRow label="Treatments" value={item.treatments.length > 0 ? item.treatments.join(', ') : 'None'} />
+                    <DetailRow label="Color" value={currentItem.color} />
+                    <DetailRow label="Carat" value={`${currentItem.carat} ct`} />
+                    <DetailRow label="Cut" value={currentItem.cut} />
+                    <DetailRow label="Clarity" value={currentItem.clarity} />
+                    <DetailRow label="Origin" value={currentItem.origin} />
+                    <DetailRow label="Dimensions" value={currentItem.dimensions} />
+                    <DetailRow label="RI" value={currentItem.RI} />
+                    <DetailRow label="SG" value={currentItem.SG} />
+                    <DetailRow label="Fluorescence" value={currentItem.fluorescence} />
+                    <DetailRow label="Optic Class" value={currentItem.opticClass} />
+                    <DetailRow label="Treatments" value={currentItem.treatments.length > 0 ? currentItem.treatments.join(', ') : 'None'} />
                   </>
                 ) : (
                   <>
-                    <DetailRow label="Type" value={item.type} />
-                    <DetailRow label="Condition" value={item.condition} />
-                    <DetailRow label="Status" value={item.status} />
-                    {item.calibrationDue && <DetailRow label="Calibration Due" value={new Date(item.calibrationDue).toLocaleDateString()} />}
+                    <DetailRow label="Type" value={currentItem.type} />
+                    <DetailRow label="Condition" value={currentItem.condition} />
+                    <DetailRow label="Status" value={currentItem.status} />
+                    {currentItem.calibrationDue && <DetailRow label="Calibration Due" value={new Date(currentItem.calibrationDue).toLocaleDateString()} />}
                   </>
                 )}
              </div>
           </div>
+          
+          {isGem && (
+            <>
+            <Separator />
+            <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                    <h4 className="font-semibold flex items-center gap-2"><DollarSign className="h-4 w-4" />Price Snapshots (Beta)</h4>
+                     {role === 'Admin' && (
+                        <Dialog open={isSnapshotDialogOpen} onOpenChange={setIsSnapshotDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button size="sm" variant="outline"><PlusCircle className="mr-2 h-4 w-4" />Add</Button>
+                            </DialogTrigger>
+                            <AddPriceSnapshotDialog onAddSnapshot={handleAddSnapshot} onDialogChange={setIsSnapshotDialogOpen} />
+                        </Dialog>
+                     )}
+                </div>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Date</TableHead>
+                            <TableHead>Source</TableHead>
+                            <TableHead>Low</TableHead>
+                            <TableHead>High</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {currentItem.priceSnapshots && currentItem.priceSnapshots.length > 0 ? (
+                           currentItem.priceSnapshots.map((snap, index) => (
+                               <TableRow key={index}>
+                                   <TableCell>{format(new Date(snap.date), 'PPP')}</TableCell>
+                                   <TableCell>{snap.source}</TableCell>
+                                   <TableCell>${snap.low.toLocaleString()}</TableCell>
+                                   <TableCell>${snap.high.toLocaleString()}</TableCell>
+                               </TableRow>
+                           ))
+                        ) : (
+                           <TableRow>
+                               <TableCell colSpan={4} className="h-24 text-center">No price snapshots recorded.</TableCell>
+                           </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+                <p className="text-xs text-muted-foreground">Price information is advisory and not authoritative.</p>
+            </div>
+            </>
+          )}
 
           <Separator />
 
@@ -220,17 +341,17 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements,
              <div className="space-y-2">
                 <DetailRow label="Current Location" value={location?.name || 'N/A'} />
                 <DetailRow label="Location Code" value={location?.code || 'N/A'} />
-                <DetailRow label="Status" value={<Badge variant={item.status === 'Available' ? 'default' : 'secondary'}>{item.status}</Badge>} />
+                <DetailRow label="Status" value={<Badge variant={currentItem.status === 'Available' ? 'default' : 'secondary'}>{currentItem.status}</Badge>} />
              </div>
           </div>
 
-          {isGem && item.tags.length > 0 && (
+          {isGem && currentItem.tags.length > 0 && (
             <>
             <Separator />
             <div className="space-y-3">
                 <h4 className="font-semibold flex items-center gap-2"><Tag className="h-4 w-4" />Tags</h4>
                 <div className="flex flex-wrap gap-2">
-                    {item.tags.map(tag => (
+                    {currentItem.tags.map(tag => (
                         <Badge key={tag} variant="outline">{tag}</Badge>
                     ))}
                 </div>
@@ -244,8 +365,8 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements,
           <div className="space-y-3">
              <h4 className="font-semibold flex items-center gap-2"><FileText className="h-4 w-4" />Certificates</h4>
              <div className="space-y-2">
-                {isGem && item.certificates.length > 0 ? (
-                    item.certificates.map(cert => (
+                {isGem && currentItem.certificates.length > 0 ? (
+                    currentItem.certificates.map(cert => (
                         <div key={cert} className="flex items-center justify-between rounded-md border p-3">
                             <p className="font-medium">{cert}</p>
                             <Button variant="outline" size="sm">View</Button>
@@ -289,11 +410,11 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements,
           </div>
 
         </div>
-        <SheetFooter className="mt-auto pt-6">
+        <SheetFooter className="mt-auto pt-6 border-t">
           <Button onClick={onClose} variant="outline" className="w-full sm:w-auto">
             Close
           </Button>
-           {role === 'Student' && item.status === 'Available' && (
+           {role === 'Student' && currentItem.status === 'Available' && (
                <Dialog open={isRequestDialogOpen} onOpenChange={setIsRequestDialogOpen}>
                 <DialogTrigger asChild>
                     <Button className="w-full sm:w-auto">
@@ -301,7 +422,7 @@ export function ItemDetailsDrawer({ item, isOpen, onClose, locations, movements,
                         Request Item
                     </Button>
                 </DialogTrigger>
-                <RequestItemDialog item={item} courseSessions={courseSessions} onCreateRequest={onCreateRequest} onDialogChange={setIsRequestDialogOpen} />
+                <RequestItemDialog item={currentItem} courseSessions={courseSessions} onCreateRequest={onCreateRequest} onDialogChange={setIsRequestDialogOpen} />
                </Dialog>
           )}
         </SheetFooter>

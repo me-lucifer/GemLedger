@@ -33,6 +33,7 @@ import {
   Wrench,
   Ticket,
   Scroll,
+  ScanLine,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -51,6 +52,7 @@ const allLinks = [
 
   // Inventory Manager
   { href: '/catalog', label: 'Catalog', icon: Book, roles: ['Inventory Manager', 'Trainer/Faculty', 'Student'] },
+  { href: '/scan', label: 'Scan', icon: ScanLine, roles: ['Inventory Manager', 'Lab Technician'] },
   { href: '/check-out-in', label: 'Check-Out/In', icon: ChevronsUpDown, roles: ['Inventory Manager'] },
   { href: '/kits', label: 'Kits', icon: Package, roles: ['Inventory Manager'] },
   { href: '/movements', label: 'Movements', icon: History, roles: ['Inventory Manager', 'Admin'] },

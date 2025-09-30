@@ -40,7 +40,7 @@ import { usePathname } from 'next/navigation';
 
 const allLinks = [
   // Common
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['Admin', 'Inventory Manager', 'Trainer/Faculty', 'Student', 'Lab Technician', 'Auditor'] },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['Admin', 'Inventory Manager', 'Trainer/Faculty', 'Student', 'Lab Technician', 'Auditor'] },
 
   // Admin
   { href: '/users', label: 'Users & Roles', icon: Users, roles: ['Admin'] },

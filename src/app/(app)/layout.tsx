@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 import { Header } from '@/components/layout/header';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
@@ -20,12 +20,13 @@ export default function AppLayout({
 }) {
   const { role, isLoading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!isLoading && !role) {
+    if (!isLoading && !role && pathname !== '/login') {
       router.push('/login');
     }
-  }, [role, isLoading, router]);
+  }, [role, isLoading, router, pathname]);
 
   if (isLoading || !role) {
     return (

@@ -17,14 +17,62 @@ import {
   ScanSearch,
   School,
   ShieldCheck,
-  Warehouse
+  Warehouse,
+  Users,
+  Database,
+  MapPin,
+  Tags,
+  FileText,
+  Book,
+  ChevronsUpDown,
+  Package,
+  History,
+  CheckCircle,
+  Calendar,
+  Hand,
+  Wrench,
+  Ticket,
+  Scroll,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const allLinks = [
+  // Common
   { href: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['Admin', 'Inventory Manager', 'Trainer/Faculty', 'Student', 'Lab Technician', 'Auditor'] },
-  { href: '/tables', label: 'Tables', icon: Table, roles: ['Admin', 'Inventory Manager'] },
+
+  // Admin
+  { href: '/users', label: 'Users & Roles', icon: Users, roles: ['Admin'] },
+  { href: '/master-data', label: 'Master Data', icon: Database, roles: ['Admin'] },
+  { href: '/locations', label: 'Locations', icon: MapPin, roles: ['Admin'] },
+  { href: '/labels', label: 'Labels/IDs', icon: Tags, roles: ['Admin'] },
+  { href: '/reports', label: 'Reports', icon: FileText, roles: ['Admin', 'Inventory Manager'] },
+
+
+  // Inventory Manager
+  { href: '/catalog', label: 'Catalog', icon: Book, roles: ['Inventory Manager', 'Trainer/Faculty', 'Student'] },
+  { href: '/check-out-in', label: 'Check-Out/In', icon: ChevronsUpDown, roles: ['Inventory Manager'] },
+  { href: '/kits', label: 'Kits', icon: Package, roles: ['Inventory Manager'] },
+  { href: '/movements', label: 'Movements', icon: History, roles: ['Inventory Manager'] },
+
+  // Trainer/Faculty
+  { href: '/class-kits', label: 'Class Kits', icon: School, roles: ['Trainer/Faculty'] },
+  { href: '/approvals', label: 'Approvals', icon: CheckCircle, roles: ['Trainer/Faculty'] },
+  { href: '/sessions', label: 'Sessions', icon: Calendar, roles: ['Trainer/Faculty'] },
+
+  // Student
+  { href: '/my-requests', label: 'My Requests', icon: Hand, roles: ['Student'] },
+
+  // Lab Technician
+  { href: '/tools', label: 'Tools & Calibration', icon: Wrench, roles: ['Lab Technician'] },
+  { href: '/maintenance', label: 'Maintenance Tickets', icon: Ticket, roles: ['Lab Technician'] },
+
+  // Auditor
+  { href: '/audit-logs', label: 'Audit Logs', icon: Scroll, roles: ['Auditor'] },
+  { href: '/read-only-reports', label: 'Read-only Reports', icon: FileText, roles: ['Auditor'] },
+
+  // Fallback/Existing
+  { href: '/tables', label: 'Tables', icon: Table, roles: [] }, // Kept for reference but hidden for now
   { href: '/profile', label: 'Profile', icon: User, roles: ['Admin', 'Inventory Manager', 'Trainer/Faculty', 'Student', 'Lab Technician', 'Auditor'] },
 ];
 
@@ -47,8 +95,8 @@ export function SidebarNav() {
       </SidebarHeader>
       <SidebarMenu>
         {links.map((link) => (
-          <SidebarMenuItem key={link.href}>
-            <Link href={link.href} legacyBehavior passHref>
+          <SidebarMenuItem key={link.label}>
+            <Link href={'/'} legacyBehavior passHref>
               <SidebarMenuButton
                 isActive={pathname === link.href}
                 tooltip={link.label}
